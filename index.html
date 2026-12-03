@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pembuat Surat</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2a26;--mute:#66736e;--line:#d9d5cb;--acc:#1f6b55;--accink:#fff;--field:#faf9f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15191a;--panel:#1e2425;--ink:#e8ece9;--mute:#98a6a0;--line:#333c3d;--acc:#5fc3a1;--accink:#0d1f19;--field:#171d1e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15191a;--panel:#1e2425;--ink:#e8ece9;--mute:#98a6a0;--line:#333c3d;--acc:#5fc3a1;--accink:#0d1f19;--field:#171d1e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:10}
+header b{font-size:17px;margin-right:auto}
+select,input,textarea,button{font:inherit;color:var(--ink)}
+select,input,textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+textarea{resize:vertical}
+header select{width:auto;max-width:42vw}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+main{display:grid;grid-template-columns:minmax(340px,430px) 1fr;gap:0;align-items:start}
+#edit{padding:12px;display:grid;gap:10px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+summary{padding:11px 13px;font-weight:600;cursor:pointer}
+details>div{padding:0 13px 13px;display:grid;gap:9px}
+label{display:grid;gap:3px;color:var(--mute);font-size:13px}
+.li{display:grid;grid-template-columns:1fr 1.6fr auto;gap:5px}
+.tt{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:13px}.tt label{display:inline-block;border:1px dashed var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--ink)}.hint{font-size:12px;color:var(--mute);margin:0}
+#prev{padding:16px;min-width:0}
+#wrap{overflow:hidden;margin:0 auto;max-width:794px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.paper{width:794px;min-height:1123px;padding:56px 72px 64px;background:#fff;color:#000;font:12pt/1.4 "Times New Roman",Times,serif;transform-origin:top left}
+.kop{display:flex;align-items:center;gap:14px;text-align:center;border-bottom:1.5px solid #000;padding-bottom:12px;margin-bottom:16px}
+.kop .t{flex:1}.kop .t b{display:block;font-size:12.5pt;line-height:1.25}.kop .t small{display:block;font-size:9.5pt;margin-top:5px}
+.kop img{width:78px;height:78px;object-fit:contain}.kop .sp{width:78px}
+.paper p{margin:0 0 9px;text-align:justify}.paper p.i{text-indent:32px}
+.paper table{border-collapse:collapse;margin:0}
+.meta td{padding:1px 14px 1px 0}
+.det{margin:2px 0 10px 32px!important}.det td{padding:3px 8px 3px 0;vertical-align:top}.det .k{font-weight:bold;white-space:nowrap}
+.sg{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
+.sg div{text-align:center;min-width:150px}.sg .sp{height:72px}.sg .sp img{max-height:68px;max-width:150px;object-fit:contain;display:block;margin:2px auto}
+.tgl{text-align:center;margin:14px 0 4px}
+.tabs{display:none}
+@media(max-width:899px){
+ main{display:block}
+ body[data-v="edit"] #prev{display:none}body[data-v="prev"] #edit{display:none}
+ #prev{padding:10px 8px 70px}#edit{padding-bottom:80px}
+ .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
+ .tabs button{flex:1}.tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+}
+@media print{
+ @page{size:A4;margin:0}
+ header,#edit,.tabs,body::before{display:none!important}
+ body{background:#fff}main{display:block}#prev{padding:0;display:block!important}
+ #wrap{box-shadow:none;max-width:none;height:auto!important;overflow:visible}
+ .paper{transform:none!important;width:210mm;min-height:297mm;padding:18mm 22mm}
+}
+</style>
+</head>
+<body data-v="edit">
+<header>
+ <b>Pembuat Surat</b>
+ <select id="tpl" aria-label="Jenis surat"></select>
+ <button class="p" id="print">Cetak / PDF</button>
+</header>
+<main>
+ <section id="edit"></section>
+ <section id="prev"><div id="wrap"><div class="paper" id="paper"></div></div></section>
+</main>
+<nav class="tabs"><button id="t1" class="on">Isi surat</button><button id="t2">Pratinjau</button></nav>
+
+<script>
+const T={
+ pinjam:{n:"Peminjaman barang",hal:"Permohonan Peminjaman Printer",kepada:"Yang Terhormat,\n**Pimpinan / Pengurus Lembaga Hasmi Haroki**\nDi Tempat",
+  p1:"Puji syukur ke hadirat Allah *ta’ala* atas segala limpahan rahmat dan karunia-Nya. Shalawat serta salam semoga senantiasa tercurah kepada junjungan kita Nabi Muhammad *Shallalahu ‘alaihi wasallam*.\n\nSehubungan dengan pelaksanaan program Kuliah Kerja Mahasiswa (KKM) Kelompok 11 **Institut Agama Islam Al Hidayah Bogor** di Desa Kota Batu RW 12, kami selaku panitia pelaksana membutuhkan sarana pendukung administrasi dan kesekretariatan guna kelancaran program kerja selama kegiatan berlangsung.\n\nOleh karena itu, melalui surat ini kami bermaksud mengajukan permohonan peminjaman 1 (satu) unit Printer milik Lembaga Hasmi Haroki, yang akan digunakan pada:",
+  rows:[["Hari/Tanggal","Jumat, 04 Desember 2026 s.d Ahad, 06 Desember 2026"],["Durasi Peminjaman","08.00 - Selesai"],["Lokasi Penggunaan","Posko KKM Desa Kota Batu, Gg. Masjid, Kota Batu, Kec. Ciomas"],["Penanggung Jawab","Gunawan Efendi (+62 858 9350 9926)"]],
+  p2:"Kami berkomitmen penuh untuk menjaga, merawat, dan menggunakan fasilitas tersebut dengan sebaik-baiknya serta bertanggung jawab atas segala risiko kerusakan atau kehilangan selama masa peminjaman hingga dikembalikan dalam kondisi semula.\n\nDemikian surat permohonan ini kami sampaikan. Atas perhatian, dukungan, dan kerja samanya, kami ucapkan terima kasih."},
+ izin:{n:"Permohonan izin / bantuan",hal:"Permohonan Izin Kegiatan",kepada:"Yang Terhormat,\n**Bapak/Ibu [Nama / Jabatan]**\nDi Tempat",
+  p1:"Dengan hormat,\n\nSehubungan dengan rencana pelaksanaan [nama kegiatan] yang diselenggarakan oleh [nama penyelenggara], bersama ini kami mengajukan permohonan izin untuk melaksanakan kegiatan tersebut dengan rincian sebagai berikut:",
+  rows:[["Hari/Tanggal","[hari, tanggal]"],["Waktu","[jam] - selesai"],["Tempat","[lokasi]"],["Peserta","[jumlah / sasaran]"]],
+  p2:"Demikian surat permohonan ini kami sampaikan. Atas perhatian dan izin Bapak/Ibu, kami ucapkan terima kasih."},
+ undang:{n:"Undangan",hal:"Undangan [Nama Acara]",kepada:"Yth.\n**Bapak/Ibu [Nama]**\nDi Tempat",
+  p1:"Dengan hormat,\n\nKami mengundang Bapak/Ibu untuk hadir pada acara [nama acara] yang insyaAllah akan dilaksanakan pada:",
+  rows:[["Hari/Tanggal","[hari, tanggal]"],["Pukul","[jam] - selesai"],["Tempat","[lokasi]"],["Acara","[agenda singkat]"]],
+  p2:"Mengingat pentingnya acara tersebut, kami sangat mengharapkan kehadiran Bapak/Ibu tepat waktu.\n\nDemikian undangan ini kami sampaikan. Atas kehadirannya, kami ucapkan terima kasih."},
+ info:{n:"Pemberitahuan",hal:"Pemberitahuan [Perihal]",kepada:"Yth.\n**Seluruh [warga / peserta / anggota]**\nDi Tempat",
+  p1:"Dengan hormat,\n\nMelalui surat ini kami memberitahukan bahwa [isi pemberitahuan]. Adapun rinciannya sebagai berikut:",
+  rows:[["Hal","[uraian]"],["Berlaku","[tanggal / waktu]"]],
+  p2:"Demikian pemberitahuan ini kami sampaikan untuk dapat dimaklumi. Atas perhatiannya, kami ucapkan terima kasih."},
+ kosong:{n:"Surat kosong (bebas)",hal:"",kepada:"Yth.\n**[Nama penerima]**\nDi Tempat",p1:"Dengan hormat,\n\n[Tulis isi surat di sini.]",rows:[],p2:"Demikian surat ini kami sampaikan. Atas perhatiannya, kami ucapkan terima kasih."}
+};
+const base={kop1:"KULIAH KERJA MAHASISWA (KKM)",kop2:"TAHUN AKADEMIK 2026-2027",kop3:"INSTITUT AGAMA ISLAM AL HIDAYAH BOGOR",
+ alamat:"Jl. Raya Dramaga No.29 KM.7, RT.03/RW.02, Margajaya, Kec. Bogor Bar., Kota Bogor, Jawa Barat 16116",logoL:"",logoR:"",
+ no:"004/KKM-11/KTBTU/IV/2026",lampiran:"1",tempat:"Bogor",tanggal:"2026-12-03",
+ salamBuka:"Assalamualaikum Warahmatullahi Wabarakatuh",salamTutup:"Wassalamu’alaikum Warahmatullahi Wabarakatuh",
+ sign:[["Ketua Kelompok","Revaldi Putra"],["Sekretaris","Muhamad Muaz Al Baihaqi"]]};
+const KEY="pembuat-surat-v1";
+let d={...base,...T.pinjam,tpl:"pinjam"};
+try{const s=localStorage.getItem(KEY);if(s)d={...d,...JSON.parse(s)}}catch(e){}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>");
+const F=(k,l,t="text")=>`<label>${l}${t==="area"?`<textarea data-k="${k}" rows="5"></textarea>`:`<input data-k="${k}" type="${t}">`}</label>`;
+const IMG=(k,l)=>`<label>${l}<input type="file" accept="image/*" data-img="${k}"></label>`;
+
+$("#edit").innerHTML=`
+<details open><summary>Kop surat</summary><div>
+ ${F("kop1","Baris 1")}${F("kop2","Baris 2")}${F("kop3","Baris 3")}${F("alamat","Alamat","area")}
+ ${IMG("logoL","Logo kiri")}${IMG("logoR","Logo kanan")}
+ <button data-clr>Hapus logo</button>
+ <p class="hint">Kosongkan semua baris kop jika tidak ingin memakai kop.</p></div></details>
+<details open><summary>Nomor, perihal, tanggal</summary><div>
+ ${F("no","Nomor")}${F("lampiran","Lampiran")}${F("hal","Hal / perihal")}${F("tempat","Tempat")}${F("tanggal","Tanggal","date")}</div></details>
+<details open><summary>Tujuan surat</summary><div>${F("kepada","Penerima (satu baris per baris)","area")}</div></details>
+<details open><summary>Isi surat</summary><div>
+ ${F("salamBuka","Salam pembuka (boleh kosong)")}
+ ${F("p1","Paragraf pembuka","area")}
+ <p class="hint">Pisahkan paragraf dengan baris kosong. **tebal**, *miring*.</p>
+ <b>Rincian (tabel)</b><div id="rows"></div>
+ ${F("p2","Paragraf penutup","area")}
+ ${F("salamTutup","Salam penutup (boleh kosong)")}</div></details>
+<details open><summary>Penandatangan & tanda tangan</summary><div><div id="sign"></div><p class="hint">Unggah foto/scan tanda tangan di atas kertas putih. Latar putih dihapus otomatis.</p></div></details>
+<button id="reset">Kembalikan ke contoh awal</button>`;
+
+$("#tpl").innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join("");
+$("#tpl").value=d.tpl;
+
+function list(name,box,ph,img){
+ const el=$(box);
+ el.innerHTML=d[name].map((r,i)=>`<div class="li"><input data-i="${i}" data-j="0" value="${esc(r[0])}" placeholder="${ph[0]}"><input data-i="${i}" data-j="1" value="${esc(r[1])}" placeholder="${ph[1]}"><button data-del="${i}" aria-label="Hapus baris">×</button>${img?`<div class="tt"><label>${r[2]?"Ganti tanda tangan":"Unggah tanda tangan"}<input type="file" accept="image/*" data-ttd="${i}" hidden></label>${r[2]?`<img src="${r[2]}" alt="" style="height:34px;background:#fff;border-radius:4px"><button data-rm="${i}">Hapus</button>`:""}</div>`:""}</div>`).join("")+`<button data-add style="margin-top:6px">+ Tambah baris</button>`;
+ el.querySelectorAll("input").forEach(x=>x.oninput=()=>{d[name][x.dataset.i][x.dataset.j]=x.value;upd()});
+ el.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{d[name].splice(b.dataset.del,1);list(name,box,ph,img);upd()});
+ el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{d[name][b.dataset.rm][2]="";list(name,box,ph,img);upd()});
+ el.querySelectorAll("[data-ttd]").forEach(x=>x.onchange=()=>{const f=x.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,400/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+   const g=c.getContext("2d");g.drawImage(im,0,0,c.width,c.height);const px=g.getImageData(0,0,c.width,c.height),a=px.data;
+   for(let n=0;n<a.length;n+=4){const l=(a[n]+a[n+1]+a[n+2])/3;if(l>225)a[n+3]=0;else if(l>170)a[n+3]=Math.round((225-l)/55*a[n+3])}
+   g.putImageData(px,0,0);d[name][x.dataset.ttd][2]=c.toDataURL("image/png");list(name,box,ph,img);upd()};im.src=r.result};r.readAsDataURL(f)});
+ el.querySelector("[data-add]").onclick=()=>{d[name].push(["",""]);list(name,box,ph);upd()};
+}
+function bind(){
+ document.querySelectorAll("[data-k]").forEach(el=>{el.value=d[el.dataset.k]||"";el.oninput=()=>{d[el.dataset.k]=el.value;upd()}});
+ list("rows","#rows",["Judul","Isi"]);list("sign","#sign",["Jabatan","Nama"],true);
+}
+document.querySelectorAll("[data-img]").forEach(el=>el.onchange=()=>{
+ const f=el.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{d[el.dataset.img]=r.result;upd()};r.readAsDataURL(f)});
+$("[data-clr]").onclick=()=>{d.logoL=d.logoR="";upd()};
+$("#tpl").onchange=e=>{const t=T[e.target.value];
+ d={...d,tpl:e.target.value,hal:t.hal,kepada:t.kepada,p1:t.p1,rows:JSON.parse(JSON.stringify(t.rows)),p2:t.p2};bind();upd()};
+$("#reset").onclick=()=>{if(confirm("Kembalikan semua isi ke contoh awal?")){d=JSON.parse(JSON.stringify({...base,...T.pinjam,tpl:"pinjam"}));$("#tpl").value="pinjam";bind();upd()}};
+$("#print").onclick=()=>{document.title=("Surat "+(d.hal||"")).trim();window.print()};
+$("#t1").onclick=()=>view("edit");$("#t2").onclick=()=>view("prev");
+function view(v){document.body.dataset.v=v;$("#t1").classList.toggle("on",v==="edit");$("#t2").classList.toggle("on",v==="prev");fit();scrollTo(0,0)}
+
+const paras=s=>String(s||"").split(/\n\s*\n/).filter(x=>x.trim()).map(x=>`<p class="i">${fmt(x.trim()).replace(/\n/g,"<br>")}</p>`).join("");
+function tgl(){if(!d.tanggal)return d.tempat||"";const t=new Date(d.tanggal+"T00:00:00").toLocaleDateString("id-ID",{day:"2-digit",month:"long",year:"numeric"});return(d.tempat?d.tempat+", ":"")+t}
+function render(){
+ const hasKop=[d.kop1,d.kop2,d.kop3,d.alamat].some(x=>x&&x.trim());
+ const kop=hasKop?`<div class="kop">${d.logoL?`<img src="${d.logoL}" alt="">`:`<span class="sp"></span>`}<div class="t">${[d.kop1,d.kop2,d.kop3].filter(Boolean).map(x=>`<b>${esc(x)}</b>`).join("")}${d.alamat?`<small>${esc(d.alamat)}</small>`:""}</div>${d.logoR?`<img src="${d.logoR}" alt="">`:`<span class="sp"></span>`}</div>`:"";
+ const meta=[["No",d.no],["Lampiran",d.lampiran],["Hal",d.hal]].filter(m=>m[1]&&m[1].trim()).map(m=>`<tr><td>${m[0]}</td><td>: ${esc(m[1])}</td></tr>`).join("");
+ const rows=d.rows.filter(r=>r[0]||r[1]).map(r=>`<tr><td class="k">${esc(r[0])}</td><td>: ${fmt(r[1])}</td></tr>`).join("");
+ const sg=d.sign.filter(s=>s[0]||s[1]);
+ $("#paper").innerHTML=kop+(meta?`<table class="meta">${meta}</table>`:"")+
+ `<p style="margin:14px 0 12px">${fmt(d.kepada).replace(/\n/g,"<br>")}</p>`+
+ (d.salamBuka?`<p><i>${esc(d.salamBuka)}</i></p>`:"")+paras(d.p1)+
+ (rows?`<table class="det">${rows}</table>`:"")+paras(d.p2)+
+ (d.salamTutup?`<p><i>${esc(d.salamTutup)}</i></p>`:"")+
+ `<div class="tgl" style="${sg.length<2?"text-align:right":""}">${esc(tgl())}</div>`+
+ (sg.length?`<div class="sg" style="${sg.length<2?"justify-content:flex-end":""}">${sg.map(s=>`<div>${esc(s[0])}<div class="sp">${s[2]?`<img src="${s[2]}" alt="">`:""}</div><b>${esc(s[1])}</b></div>`).join("")}</div>`:"");
+ fit();
+}
+function fit(){
+ const w=$("#wrap"),p=$("#paper");p.style.transform="none";
+ const s=Math.min(1,(w.parentElement.clientWidth||794)/794);
+ p.style.transform=`scale(${s})`;w.style.height=p.offsetHeight*s+"px";w.style.width=794*s+"px";
+}
+let tm;function upd(){render();clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}},300)}
+addEventListener("resize",fit);
+bind();render();
+</script>
+</body>
+</html>
